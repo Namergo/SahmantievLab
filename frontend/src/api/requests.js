@@ -25,7 +25,7 @@ export async function getRequests() {
   }
 
   try {
-    const response = await fetch(`${baseUrl}/api/requests`)
+    const response = await fetch(`${baseUrl}/api/analysis-requests`)
     return await handleResponse(response)
   } catch (e) {
     if (e.status) throw e
@@ -47,7 +47,7 @@ export async function createRequest(body) {
   }
 
   try {
-    const response = await fetch(`${baseUrl}/api/requests`, {
+    const response = await fetch(`${baseUrl}/api/analysis-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)

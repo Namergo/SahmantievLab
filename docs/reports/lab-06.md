@@ -7,7 +7,7 @@
 ## Что сделано
 
 - Адрес API вынесен в `.env` (`VITE_API_BASE_URL=http://localhost:5000`), `.env` в `.gitignore`, в Git только `.env.example`.
-- Создан API-модуль `src/api/requests.js` с функциями `getRequests()` и `createRequest(body)`.
+- Создан API-модуль `src/api/analysis-requests.js` с функциями `getRequests()` и `createRequest(body)`.
 - Создан mock `src/api/mockRequests.js` с задержкой 500 мс, `201` при создании, `400` при коротком `title`, `500` по флагу `force500`.
 - Список `RequestList.vue` различает четыре состояния: `loading | empty | data | error`.
 - Форма `RequestNew.vue` вызывает `createRequest`, кнопка блокируется (`:disabled`) и меняет текст на «Создаём…».
@@ -23,10 +23,10 @@
 
 ## Network
 
-- Успешное создание: `POST /api/requests` → `201 Created`, ответ содержит `id`, `number`, `status: New`
-- Отказ 400: `POST /api/requests` → `400 Bad Request`, тело `{ "message": "Тема: от 5 до 80 символов" }`
-- Отказ 500: `POST /api/requests` → `500 Internal Server Error`, тело `{ "message": "Сервер не смог обработать запрос" }`
-- Нет связи: запрос к `http://localhost:5000/api/requests` завершается ошибкой сети, ответа нет
+- Успешное создание: `POST /api/analysis-requests` → `201 Created`, ответ содержит `id`, `number`, `status: New`
+- Отказ 400: `POST /api/analysis-requests` → `400 Bad Request`, тело `{ "message": "Тема: от 5 до 80 символов" }`
+- Отказ 500: `POST /api/analysis-requests` → `500 Internal Server Error`, тело `{ "message": "Сервер не смог обработать запрос" }`
+- Нет связи: запрос к `http://localhost:5000/api/analysis-requests` завершается ошибкой сети, ответа нет
 
 ## Ответы на контрольные вопросы
 
