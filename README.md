@@ -19,49 +19,99 @@ SahmantievLab/
 ├── README.md
 ├── .gitignore
 │
+├── db/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── queries.sql
+│
 ├── backend/
 │   ├── Controllers/
 │   │   └── AnalysisRequestsController.cs
 │   ├── Data/
+│   │   └── .gitkeep
 │   ├── Dtos/
 │   │   ├── AssignAnalystDto.cs
 │   │   ├── ChangeStatusDto.cs
 │   │   └── CreateAnalysisRequestDto.cs
 │   ├── Models/
+│   │   ├── .gitkeep
 │   │   └── AnalysisRequest.cs
+│   ├── Properties/
+│   │   └── launchSettings.json
 │   ├── Services/
 │   │   ├── IRequestService.cs
 │   │   └── RequestService.cs
-│   ├── Properties/
-│   ├── Program.cs
-│   └── backend.csproj
+│   ├── appsettings.Development.json
+│   ├── appsettings.json
+│   ├── backend.csproj
+│   ├── backend.http
+│   └── Program.cs
 │
 ├── docs/
 │   ├── api-collection/
 │   │   └── SahmantievLab.postman_collection.json
 │   ├── reports/
+│   │   ├── lab-04-new.png
 │   │   ├── lab-04.md
+│   │   ├── lab-05-f5.png
+│   │   ├── lab-05-fail.png
+│   │   ├── lab-05-success.png
 │   │   ├── lab-05.md
 │   │   ├── lab-06.md
 │   │   ├── lab-07.md
-│   │   └── lab-08.md
-│   ├── project-proposal.md
-│   ├── lab-01-requirements.md
+│   │   ├── lab-08-error-500.png
+│   │   ├── lab-08-error-log.png
+│   │   ├── lab-08-get-404.png
+│   │   ├── lab-08-get-list-200.png
+│   │   ├── lab-08-get-one-200.png
+│   │   ├── lab-08-patch-409.png
+│   │   ├── lab-08-patch-assignee-200.png
+│   │   ├── lab-08-patch-closed-200.png
+│   │   ├── lab-08-patch-inprogress-200.png
+│   │   ├── lab-08-patch-invalid-transition-409.png
+│   │   ├── lab-08-post-201.png
+│   │   ├── lab-08-post-400.png
+│   │   ├── lab-08.md
+│   │   ├── lab-09-check-constraint.png
+│   │   ├── lab-09-filter.png
+│   │   ├── lab-09-group.png
+│   │   ├── lab-09-join.png
+│   │   ├── lab-09-sort.png
+│   │   └── lab-09.md
+│   ├── api-contract.md
 │   ├── architecture.md
 │   ├── data-model.md
-│   ├── api-contract.md
+│   ├── lab-01-requirements.md
+│   ├── project-proposal.md
 │   └── requirements-matrix.md
 │
 └── frontend/
+    ├── .vscode/
+    │   └── extensions.json
+    ├── public/
+    │   └── favicon.ico
     ├── src/
     │   ├── api/
+    │   │   ├── mockRequests.js
+    │   │   └── requests.js
     │   ├── components/
+    │   │   ├── AppHeader.vue
+    │   │   └── RequestTable.vue
     │   ├── pages/
-    │   ├── router.js
-    │   ├── requestsStore.js
+    │   │   ├── Login.vue
+    │   │   ├── RequestList.vue
+    │   │   └── RequestNew.vue
     │   ├── App.vue
-    │   └── main.js
+    │   ├── main.js
+    │   ├── requestsStore.js
+    │   └── router.js
+    ├── .env.example
+    ├── .gitignore
+    ├── index.html
+    ├── jsconfig.json
+    ├── package-lock.json
     ├── package.json
+    ├── README.md
     └── vite.config.js
 
 
@@ -131,3 +181,18 @@ dotnet run
 ### Обработка ошибок
 
 Для непредвиденных исключений настроен глобальный обработчик. Информация об ошибках записывается в консоль backend, а клиент получает безопасный ответ с кодом `500`.
+
+
+## Лабораторная работа № 9 – PostgreSQL и SQL
+
+Для хранения данных разработана отдельная учебная база PostgreSQL `sahmantiev_lab9`.
+
+В каталоге `db/` находятся SQL-скрипты:
+
+- `schema.sql` – создание таблиц, связей, ограничений и индексов;
+- `seed.sql` – добавление тестовых пользователей, рекламных кампаний и заявок;
+- `queries.sql` – запросы для фильтрации, сортировки, соединения таблиц и группировки данных.
+
+Для проверки использовался pgAdmin 4. Реализованы ограничения первичных и внешних ключей, уникальность номера заявки и проверка допустимых статусов.
+
+Пароли и параметры локального подключения к базе данных в репозитории не хранятся.
