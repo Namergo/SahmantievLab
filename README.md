@@ -4,7 +4,7 @@
 **Группа:** ТРИС-2-23
 **Тема:** Заявки на анализ рекламной кампании (ООО «Кинопоиск»)
 **Стек:** Vue 3 + ASP.NET Core + PostgreSQL
-**Статус темы:** жду утверждения
+**Статус темы:** утверждена
 
 ## О проекте
 
@@ -14,33 +14,56 @@
 **Справочник:** рекламная кампания.
 **Роли:** маркетолог (создаёт), руководитель аналитики (назначает), аналитик (меняет статус).
 
-## Структура репозитория
 
 SahmantievLab/
-
 ├── README.md
-
 ├── .gitignore
-
+│
+├── backend/
+│   ├── Controllers/
+│   │   └── AnalysisRequestsController.cs
+│   ├── Data/
+│   ├── Dtos/
+│   │   ├── AssignAnalystDto.cs
+│   │   ├── ChangeStatusDto.cs
+│   │   └── CreateAnalysisRequestDto.cs
+│   ├── Models/
+│   │   └── AnalysisRequest.cs
+│   ├── Services/
+│   │   ├── IRequestService.cs
+│   │   └── RequestService.cs
+│   ├── Properties/
+│   ├── Program.cs
+│   └── backend.csproj
+│
 ├── docs/
+│   ├── api-collection/
+│   │   └── SahmantievLab.postman_collection.json
+│   ├── reports/
+│   │   ├── lab-04.md
+│   │   ├── lab-05.md
+│   │   ├── lab-06.md
+│   │   ├── lab-07.md
+│   │   └── lab-08.md
+│   ├── project-proposal.md
+│   ├── lab-01-requirements.md
+│   ├── architecture.md
+│   ├── data-model.md
+│   ├── api-contract.md
+│   └── requirements-matrix.md
+│
+└── frontend/
+    ├── src/
+    │   ├── api/
+    │   ├── components/
+    │   ├── pages/
+    │   ├── router.js
+    │   ├── requestsStore.js
+    │   ├── App.vue
+    │   └── main.js
+    ├── package.json
+    └── vite.config.js
 
-│ ├── project-proposal.md ← заявка на тему
-
-│ ├── lab-01-requirements.md ← техническое задание
-
-│ ├── architecture.md ← схема архитектуры
-
-│ ├── data-model.md ← модель данных и ER-диаграмма
-
-│ ├── api-contract.md ← контракт API
-
-│ └── requirements-matrix.md ← матрица требований
-
-└── frontend/ ← клиент на Vue 3
-
-└── src/
-
-└── App.vue
 
 ## Запуск клиента (ЛР3)
 

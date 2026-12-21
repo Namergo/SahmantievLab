@@ -15,7 +15,7 @@
 | Поле | Тип | Описание |
 | :--- | :--- | :--- |
 | id | int, PK | машинный ключ |
-| number | string | человеческий номер заявки |
+| number | string, NOT NULL, UNIQUE | уникальный человеческий номер заявки; не заменяет машинный id |
 | title | string | заголовок (5–80 символов) |
 | description | string | описание (10–500 символов) |
 | status | string | New, InProgress, Closed, Cancelled |
