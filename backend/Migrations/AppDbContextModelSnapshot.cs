@@ -113,6 +113,18 @@ namespace backend.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("full_name");
 
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("login");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("password_hash");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -120,6 +132,10 @@ namespace backend.Migrations
                         .HasColumnName("role");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Login")
+                        .IsUnique()
+                        .HasDatabaseName("users_login_key");
 
                     b.ToTable("users", null, t =>
                         {
@@ -131,18 +147,32 @@ namespace backend.Migrations
                         {
                             Id = 1,
                             FullName = "Иван Петров",
+                            Login = "marketer",
+                            PasswordHash = "",
                             Role = "Marketer"
                         },
                         new
                         {
                             Id = 2,
                             FullName = "Алексей Смирнов",
+                            Login = "lead",
+                            PasswordHash = "",
                             Role = "AnalyticsLead"
                         },
                         new
                         {
                             Id = 3,
                             FullName = "Дмитрий Иванов",
+                            Login = "analyst",
+                            PasswordHash = "",
+                            Role = "Analyst"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FullName = "Елена Орлова",
+                            Login = "analyst2",
+                            PasswordHash = "",
                             Role = "Analyst"
                         });
                 });

@@ -1,12 +1,15 @@
 using backend.Models;
 using backend.Services;
 using backend.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace backend.Controllers;
 
 [ApiController]
 [Route("api/analysis-requests")]
+[Authorize]
 public class AnalysisRequestsController : ControllerBase
 {
     private readonly IRequestService _service;
@@ -15,6 +18,9 @@ public class AnalysisRequestsController : ControllerBase
     {
         _service = service;
     }
+
+    private int CurrentUserId =>
+        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<AnalysisRequest>>> GetAll()
@@ -34,13 +40,10 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Marketer")]
     public async Task<ActionResult<object>> Create(
-        [FromBody] CreateAnalysisRequestDto dto,
-        [FromHeader(Name = "X-User-Id")] int userId)
+        [FromBody] CreateAnalysisRequestDto dto)
     {
-        if (userId <= 0)
-            return BadRequest(new { message = "Не указан X-User-Id" });
-
         var title = dto.Title?.Trim() ?? "";
         var description = dto.Description?.Trim() ?? "";
 
@@ -51,16 +54,13 @@ public class AnalysisRequestsController : ControllerBase
             return BadRequest(new { message = "Проверьте данные заявки" });
         }
 
-        if (!await _service.UserExistsAsync(userId))
-            return BadRequest(new { message = "Пользователь не найден" });
-
         if (!await _service.CampaignExistsAsync(dto.CampaignId))
             return BadRequest(new { message = "Рекламная кампания не найдена" });
 
         dto.Title = title;
         dto.Description = description;
 
-        var created = await _service.CreateAsync(dto, userId);
+        var created = await _service.CreateAsync(dto, CurrentUserId);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -74,14 +74,11 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/assignee")]
+    [Authorize(Roles = "AnalyticsLead")]
     public async Task<ActionResult<AnalysisRequest>> AssignAnalyst(
         int id,
-        [FromBody] AssignAnalystDto dto,
-        [FromHeader(Name = "X-User-Id")] int userId)
+        [FromBody] AssignAnalystDto dto)
     {
-        if (userId <= 0)
-            return BadRequest(new { message = "Не указан X-User-Id" });
-
         var request = await _service.GetByIdAsync(id);
 
         if (request == null)
@@ -90,8 +87,8 @@ public class AnalysisRequestsController : ControllerBase
         if (request.Status != "New")
             return Conflict(new { message = "Нельзя назначить аналитика для начатой заявки" });
 
-        if (!await _service.UserExistsAsync(dto.AssigneeUserId))
-            return BadRequest(new { message = "Аналитик не найден" });
+        if (!await _service.UserHasRoleAsync(dto.AssigneeUserId, "Analyst"))
+            return BadRequest(new { message = "Выбранный пользователь не является аналитиком" });
 
         await _service.AssignAnalystAsync(request, dto.AssigneeUserId);
 
@@ -99,21 +96,18 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/status")]
+    [Authorize(Roles = "Analyst")]
     public async Task<ActionResult<AnalysisRequest>> ChangeStatus(
         int id,
-        [FromBody] ChangeStatusDto dto,
-        [FromHeader(Name = "X-User-Id")] int userId)
+        [FromBody] ChangeStatusDto dto)
     {
-        if (userId <= 0)
-            return BadRequest(new { message = "Не указан X-User-Id" });
-
         var request = await _service.GetByIdAsync(id);
 
         if (request == null)
             return NotFound(new { message = "Заявка не найдена" });
 
-        if (request.AssigneeUserId != userId)
-            return Conflict(new { message = "Заявка не назначена текущему пользователю" });
+        if (request.AssigneeUserId != CurrentUserId)
+            return Forbid();
 
         var allowedStatuses = new[]
         {

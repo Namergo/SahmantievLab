@@ -38,15 +38,58 @@ public class AppDbContext : DbContext
                 .HasMaxLength(150)
                 .IsRequired();
 
+            entity.Property(x => x.Login)
+                .HasColumnName("login")
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.HasIndex(x => x.Login)
+                .IsUnique()
+                .HasDatabaseName("users_login_key");
+
+            entity.Property(x => x.PasswordHash)
+                .HasColumnName("password_hash")
+                .HasMaxLength(500)
+                .IsRequired();
+
             entity.Property(x => x.Role)
                 .HasColumnName("role")
                 .HasMaxLength(30)
                 .IsRequired();
 
             entity.HasData(
-                new AppUser { Id = 1, FullName = "Иван Петров", Role = "Marketer" },
-                new AppUser { Id = 2, FullName = "Алексей Смирнов", Role = "AnalyticsLead" },
-                new AppUser { Id = 3, FullName = "Дмитрий Иванов", Role = "Analyst" }
+                new AppUser
+                {
+                    Id = 1,
+                    FullName = "Иван Петров",
+                    Login = "marketer",
+                    PasswordHash = "",
+                    Role = "Marketer"
+                },
+                new AppUser
+                {
+                    Id = 2,
+                    FullName = "Алексей Смирнов",
+                    Login = "lead",
+                    PasswordHash = "",
+                    Role = "AnalyticsLead"
+                },
+                new AppUser
+                {
+                    Id = 3,
+                    FullName = "Дмитрий Иванов",
+                    Login = "analyst",
+                    PasswordHash = "",
+                    Role = "Analyst"
+                },
+                new AppUser
+                {
+                    Id = 4,
+                    FullName = "Елена Орлова",
+                    Login = "analyst2",
+                    PasswordHash = "",
+                    Role = "Analyst"
+                }
             );
         });
 

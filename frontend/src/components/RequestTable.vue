@@ -1,4 +1,3 @@
-
 <script setup>
 defineProps({
   items: { type: Array, required: true }
@@ -22,6 +21,7 @@ function getStatusLabel(status) {
       <tr>
         <th>Номер</th>
         <th>Тема</th>
+        <th>Описание</th>
         <th>Кампания</th>
         <th>Статус</th>
       </tr>
@@ -30,6 +30,7 @@ function getStatusLabel(status) {
       <tr v-for="item in items" :key="item.id">
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
+        <td>{{ item.description }}</td>
         <td>{{ item.campaignId }}</td>
         <td>{{ getStatusLabel(item.status) }}</td>
       </tr>

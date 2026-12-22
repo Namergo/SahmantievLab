@@ -26,5 +26,7 @@ public interface IRequestService
 
     Task<bool> UserExistsAsync(int userId);
 
+    Task<bool> UserHasRoleAsync(int userId, string role);
+
     Task<bool> CampaignExistsAsync(int campaignId);
 }

@@ -92,4 +92,12 @@ public class RequestService : IRequestService
     {
         return await _db.Campaigns.AnyAsync(c => c.Id == campaignId);
     }
+
+    public async Task<bool> UserHasRoleAsync(int userId, string role)
+    {
+        return await _db.Users.AnyAsync(
+            u => u.Id == userId && u.Role == role
+        );
+    }
+
 }
