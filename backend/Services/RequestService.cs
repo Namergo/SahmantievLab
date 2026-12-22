@@ -1,52 +1,95 @@
-
+using backend.Data;
 using backend.Models;
 using backend.Dtos;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
 public class RequestService : IRequestService
 {
-    private readonly List<AnalysisRequest> _requests = new();
+    private readonly AppDbContext _db;
 
-    private int _nextId = 1;
-    private int _nextNumber = 104;
-
-    public IReadOnlyList<AnalysisRequest> GetAll()
+    public RequestService(AppDbContext db)
     {
-        return _requests.OrderBy(r => r.Id).ToList();
+        _db = db;
     }
 
-    public AnalysisRequest? GetById(int id)
+    public async Task<IReadOnlyList<AnalysisRequest>> GetAllAsync()
     {
-        return _requests.FirstOrDefault(r => r.Id == id);
+        return await _db.AnalysisRequests
+            .AsNoTracking()
+            .OrderBy(r => r.Id)
+            .ToListAsync();
     }
 
-    public AnalysisRequest Create(CreateAnalysisRequestDto dto, int createdByUserId)
+    public async Task<AnalysisRequest?> GetByIdAsync(int id)
     {
+        return await _db.AnalysisRequests
+            .FirstOrDefaultAsync(r => r.Id == id);
+    }
+
+    public async Task<AnalysisRequest> CreateAsync(
+        CreateAnalysisRequestDto dto,
+        int createdByUserId)
+    {
+        int nextNumber = 104;
+
+        var previousNumber = await _db.AnalysisRequests
+            .OrderByDescending(r => r.Id)
+            .Select(r => r.Number)
+            .FirstOrDefaultAsync();
+
+        if (!string.IsNullOrEmpty(previousNumber) &&
+            previousNumber.StartsWith("А-") &&
+            int.TryParse(previousNumber[2..], out int lastNumber))
+        {
+            nextNumber = Math.Max(104, lastNumber + 1);
+        }
+
         var request = new AnalysisRequest
         {
-            Id = _nextId++,
-            Number = $"А-{_nextNumber++}",
+            Number = $"А-{nextNumber}",
             Title = dto.Title.Trim(),
             Description = dto.Description.Trim(),
             CampaignId = dto.CampaignId,
             CreatedByUserId = createdByUserId,
             Status = "New",
-            AssigneeUserId = null
+            AssigneeUserId = null,
+            CreatedAt = DateTimeOffset.UtcNow
         };
 
-        _requests.Add(request);
+        _db.AnalysisRequests.Add(request);
+
+        await _db.SaveChangesAsync();
 
         return request;
     }
 
-    public void AssignAnalyst(AnalysisRequest request, int assigneeUserId)
+    public async Task AssignAnalystAsync(
+        AnalysisRequest request,
+        int assigneeUserId)
     {
         request.AssigneeUserId = assigneeUserId;
+
+        await _db.SaveChangesAsync();
     }
 
-    public void ChangeStatus(AnalysisRequest request, string status)
+    public async Task ChangeStatusAsync(
+        AnalysisRequest request,
+        string status)
     {
         request.Status = status;
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<bool> UserExistsAsync(int userId)
+    {
+        return await _db.Users.AnyAsync(u => u.Id == userId);
+    }
+
+    public async Task<bool> CampaignExistsAsync(int campaignId)
+    {
+        return await _db.Campaigns.AnyAsync(c => c.Id == campaignId);
     }
 }

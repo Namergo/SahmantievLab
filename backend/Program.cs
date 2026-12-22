@@ -1,4 +1,5 @@
-
+using backend.Data;
+using Microsoft.EntityFrameworkCore;
 using backend.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,13 @@ builder.Logging.AddConsole();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<IRequestService, RequestService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default")
+    )
+);
+
+builder.Services.AddScoped<IRequestService, RequestService>();
 
 var app = builder.Build();
 

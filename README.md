@@ -28,14 +28,19 @@ SahmantievLab/
 │   ├── Controllers/
 │   │   └── AnalysisRequestsController.cs
 │   ├── Data/
-│   │   └── .gitkeep
+│   │   └── AppDbContext.cs
 │   ├── Dtos/
 │   │   ├── AssignAnalystDto.cs
 │   │   ├── ChangeStatusDto.cs
 │   │   └── CreateAnalysisRequestDto.cs
+│   ├── Migrations/
+│   │   ├── 20261222145631_InitialCreate.cs
+│   │   ├── 20261222145631_InitialCreate.Designer.cs
+│   │   └── AppDbContextModelSnapshot.cs
 │   ├── Models/
-│   │   ├── .gitkeep
-│   │   └── AnalysisRequest.cs
+│   │   ├── AnalysisRequest.cs
+│   │   ├── AppUser.cs
+│   │   └── Campaign.cs
 │   ├── Properties/
 │   │   └── launchSettings.json
 │   ├── Services/
@@ -196,3 +201,34 @@ dotnet run
 Для проверки использовался pgAdmin 4. Реализованы ограничения первичных и внешних ключей, уникальность номера заявки и проверка допустимых статусов.
 
 Пароли и параметры локального подключения к базе данных в репозитории не хранятся.
+
+## Лабораторная работа № 10 – Entity Framework Core и PostgreSQL
+
+В рамках лабораторной работы сервер ASP.NET Core подключён к PostgreSQL с использованием Entity Framework Core.
+
+### Основные изменения
+
+- Создан контекст базы данных AppDbContext.
+- Настроены сущности пользователей, рекламных кампаний и заявок.
+- Реализованы связи, ограничения и индексы.
+- Создана и применена миграция InitialCreate.
+- Сервис RequestService переведён с хранения данных в памяти на PostgreSQL.
+
+### Миграции
+
+Файлы миграций находятся в каталоге `backend/Migrations/`.
+
+Для применения миграций используется команда:
+
+```bash
+cd backend
+dotnet ef database update
+```
+
+### Хранение подключения
+
+Строка подключения к PostgreSQL хранится локально через .NET User Secrets. Настоящие пароли в репозитории не размещаются.
+
+### Проверка сохранения данных
+
+После создания заявки через REST API выполнен перезапуск backend. Повторный GET-запрос подтвердил, что запись сохранилась в PostgreSQL.

@@ -1,4 +1,3 @@
-
 using backend.Models;
 using backend.Dtos;
 
@@ -6,13 +5,26 @@ namespace backend.Services;
 
 public interface IRequestService
 {
-    IReadOnlyList<AnalysisRequest> GetAll();
+    Task<IReadOnlyList<AnalysisRequest>> GetAllAsync();
 
-    AnalysisRequest? GetById(int id);
+    Task<AnalysisRequest?> GetByIdAsync(int id);
 
-    AnalysisRequest Create(CreateAnalysisRequestDto dto, int createdByUserId);
+    Task<AnalysisRequest> CreateAsync(
+        CreateAnalysisRequestDto dto,
+        int createdByUserId
+    );
 
-    void AssignAnalyst(AnalysisRequest request, int assigneeUserId);
+    Task AssignAnalystAsync(
+        AnalysisRequest request,
+        int assigneeUserId
+    );
 
-    void ChangeStatus(AnalysisRequest request, string status);
+    Task ChangeStatusAsync(
+        AnalysisRequest request,
+        string status
+    );
+
+    Task<bool> UserExistsAsync(int userId);
+
+    Task<bool> CampaignExistsAsync(int campaignId);
 }

@@ -1,8 +1,7 @@
-
 using backend.Models;
 using backend.Services;
-using Microsoft.AspNetCore.Mvc;
 using backend.Dtos;
+using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
 
@@ -18,15 +17,15 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IReadOnlyList<AnalysisRequest>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<AnalysisRequest>>> GetAll()
     {
-        return Ok(_service.GetAll());
+        return Ok(await _service.GetAllAsync());
     }
 
     [HttpGet("{id:int}")]
-    public ActionResult<AnalysisRequest> GetById(int id)
+    public async Task<ActionResult<AnalysisRequest>> GetById(int id)
     {
-        var request = _service.GetById(id);
+        var request = await _service.GetByIdAsync(id);
 
         if (request == null)
             return NotFound(new { message = "Заявка не найдена" });
@@ -35,7 +34,7 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<object> Create(
+    public async Task<ActionResult<object>> Create(
         [FromBody] CreateAnalysisRequestDto dto,
         [FromHeader(Name = "X-User-Id")] int userId)
     {
@@ -52,10 +51,16 @@ public class AnalysisRequestsController : ControllerBase
             return BadRequest(new { message = "Проверьте данные заявки" });
         }
 
+        if (!await _service.UserExistsAsync(userId))
+            return BadRequest(new { message = "Пользователь не найден" });
+
+        if (!await _service.CampaignExistsAsync(dto.CampaignId))
+            return BadRequest(new { message = "Рекламная кампания не найдена" });
+
         dto.Title = title;
         dto.Description = description;
 
-        var created = _service.Create(dto, userId);
+        var created = await _service.CreateAsync(dto, userId);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -69,7 +74,7 @@ public class AnalysisRequestsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/assignee")]
-    public ActionResult<AnalysisRequest> AssignAnalyst(
+    public async Task<ActionResult<AnalysisRequest>> AssignAnalyst(
         int id,
         [FromBody] AssignAnalystDto dto,
         [FromHeader(Name = "X-User-Id")] int userId)
@@ -77,7 +82,7 @@ public class AnalysisRequestsController : ControllerBase
         if (userId <= 0)
             return BadRequest(new { message = "Не указан X-User-Id" });
 
-        var request = _service.GetById(id);
+        var request = await _service.GetByIdAsync(id);
 
         if (request == null)
             return NotFound(new { message = "Заявка не найдена" });
@@ -85,13 +90,16 @@ public class AnalysisRequestsController : ControllerBase
         if (request.Status != "New")
             return Conflict(new { message = "Нельзя назначить аналитика для начатой заявки" });
 
-        _service.AssignAnalyst(request, dto.AssigneeUserId);
+        if (!await _service.UserExistsAsync(dto.AssigneeUserId))
+            return BadRequest(new { message = "Аналитик не найден" });
+
+        await _service.AssignAnalystAsync(request, dto.AssigneeUserId);
 
         return Ok(request);
     }
 
     [HttpPatch("{id:int}/status")]
-    public ActionResult<AnalysisRequest> ChangeStatus(
+    public async Task<ActionResult<AnalysisRequest>> ChangeStatus(
         int id,
         [FromBody] ChangeStatusDto dto,
         [FromHeader(Name = "X-User-Id")] int userId)
@@ -99,7 +107,7 @@ public class AnalysisRequestsController : ControllerBase
         if (userId <= 0)
             return BadRequest(new { message = "Не указан X-User-Id" });
 
-        var request = _service.GetById(id);
+        var request = await _service.GetByIdAsync(id);
 
         if (request == null)
             return NotFound(new { message = "Заявка не найдена" });
@@ -125,7 +133,7 @@ public class AnalysisRequestsController : ControllerBase
         if (!canChange)
             return Conflict(new { message = "Недопустимый переход между статусами" });
 
-        _service.ChangeStatus(request, dto.Status);
+        await _service.ChangeStatusAsync(request, dto.Status);
 
         return Ok(request);
     }
