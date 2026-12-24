@@ -25,6 +25,19 @@ export async function loginUser(login, password) {
   return handleResponse(response)
 }
 
+export async function getCurrentUser() {
+  const response = await fetch(`${baseUrl}/api/auth/me`, {
+    credentials: 'include'
+  })
+
+  const user = await handleResponse(response)
+
+  return {
+    ...user,
+    id: Number(user.id)
+  }
+}
+
 export async function logoutUser() {
   const response = await fetch(`${baseUrl}/api/auth/logout`, {
     method: 'POST',

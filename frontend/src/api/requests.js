@@ -32,3 +32,35 @@ export async function createRequest(body) {
 
   return handleResponse(response)
 }
+
+export async function assignAnalyst(requestId, assigneeUserId) {
+  const response = await fetch(
+    `${baseUrl}/api/analysis-requests/${requestId}/assignee`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ assigneeUserId })
+    }
+  )
+
+  return handleResponse(response)
+}
+
+export async function changeRequestStatus(requestId, status) {
+  const response = await fetch(
+    `${baseUrl}/api/analysis-requests/${requestId}/status`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ status })
+    }
+  )
+
+  return handleResponse(response)
+}

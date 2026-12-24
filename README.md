@@ -3,16 +3,16 @@
 **Студент:** Сахмантиев Никита Русланович  
 **Группа:** ТРИС-2-23  
 **Тема:** Заявки на анализ рекламной кампании (ООО «Кинопоиск»)  
-**Стек:** Vue 3 + ASP.NET Core + PostgreSQL  
+**Стек:** Vue 3 + ASP.NET Core 10 + PostgreSQL  
 **Статус темы:** утверждена
 
 ## О проекте
 
-Учебная информационная система для отдела маркетинга ООО «Кинопоиск». Система позволяет создавать заявки на анализ рекламных кампаний, назначать аналитиков и отслеживать статус выполнения.
+Учебная информационная система для отдела маркетинга ООО «Кинопоиск». Система предназначена для создания заявок на анализ рекламных кампаний, назначения аналитиков и отслеживания статуса выполнения.
 
 **Главный объект:** заявка на анализ рекламной кампании.  
 **Справочник:** рекламная кампания.  
-**Роли:** маркетолог (создаёт заявки), руководитель аналитики (назначает исполнителей), аналитик (изменяет статус назначенной заявки).
+**Роли:** маркетолог, руководитель аналитики, аналитик.
 
 ## Структура проекта
 
@@ -29,41 +29,33 @@ SahmantievLab/
 ├── backend/
 │   ├── Auth/
 │   │   └── DbSeeder.cs
-│   │
 │   ├── Controllers/
 │   │   ├── AnalysisRequestsController.cs
 │   │   └── AuthController.cs
-│   │
 │   ├── Data/
 │   │   ├── .gitkeep
 │   │   └── AppDbContext.cs
-│   │
 │   ├── Dtos/
 │   │   ├── AssignAnalystDto.cs
 │   │   ├── ChangeStatusDto.cs
 │   │   ├── CreateAnalysisRequestDto.cs
 │   │   └── LoginDto.cs
-│   │
 │   ├── Migrations/
 │   │   ├── 20261222145631_InitialCreate.cs
 │   │   ├── 20261222145631_InitialCreate.Designer.cs
-│   │   ├── *_AddAuthentication.cs
-│   │   ├── *_AddAuthentication.Designer.cs
+│   │   ├── 20261222152610_AddAuthentication.cs
+│   │   ├── 20261222152610_AddAuthentication.Designer.cs
 │   │   └── AppDbContextModelSnapshot.cs
-│   │
 │   ├── Models/
 │   │   ├── .gitkeep
 │   │   ├── AnalysisRequest.cs
 │   │   ├── AppUser.cs
 │   │   └── Campaign.cs
-│   │
 │   ├── Properties/
 │   │   └── launchSettings.json
-│   │
 │   ├── Services/
 │   │   ├── IRequestService.cs
 │   │   └── RequestService.cs
-│   │
 │   ├── appsettings.Development.json
 │   ├── appsettings.json
 │   ├── backend.csproj
@@ -73,7 +65,6 @@ SahmantievLab/
 ├── docs/
 │   ├── api-collection/
 │   │   └── SahmantievLab.postman_collection.json
-│   │
 │   ├── reports/
 │   │   ├── lab-04-new.png
 │   │   ├── lab-04.md
@@ -108,14 +99,22 @@ SahmantievLab/
 │   │   ├── lab-11-403-marketer-assign.png
 │   │   ├── lab-11-403-foreign.png
 │   │   ├── lab-11-assign-200.png
-│   │   ├── lab-11-status-200.png
 │   │   ├── lab-11-password-hash.png
+│   │   ├── lab-11-status-200.png
 │   │   ├── lab-11-xss.png
-│   │   └── lab-11.md
+│   │   ├── lab-12-ui-created.png
+│   │   ├── lab-12-network-post.png
+│   │   ├── lab-12-ui-assigned.png
+│   │   ├── lab-12-ui-inprogress.png
+│   │   ├── lab-12-sql.png
+│   │   ├── lab-12-restart.png
+│   │   └── lab-12.md
 │   │
+│   ├── acceptance-check.md
 │   ├── api-contract.md
 │   ├── architecture.md
 │   ├── data-model.md
+│   ├── known-defects.md
 │   ├── lab-01-requirements.md
 │   ├── project-proposal.md
 │   ├── requirements-matrix.md
@@ -124,30 +123,24 @@ SahmantievLab/
 └── frontend/
     ├── .vscode/
     │   └── extensions.json
-    │
     ├── public/
     │   └── favicon.ico
-    │
     ├── src/
     │   ├── api/
     │   │   ├── auth.js
     │   │   ├── mockRequests.js
     │   │   └── requests.js
-    │   │
     │   ├── components/
     │   │   ├── AppHeader.vue
     │   │   └── RequestTable.vue
-    │   │
     │   ├── pages/
     │   │   ├── Login.vue
     │   │   ├── RequestList.vue
     │   │   └── RequestNew.vue
-    │   │
     │   ├── App.vue
     │   ├── main.js
     │   ├── requestsStore.js
     │   └── router.js
-    │
     ├── .env.example
     ├── .gitignore
     ├── index.html
@@ -158,155 +151,208 @@ SahmantievLab/
     └── vite.config.js
 ```
 
-В именах файлов миграции `AddAuthentication` символ `*` обозначает автоматически сформированную Entity Framework Core временную метку.
+## Технологии и требования
 
-## Запуск клиента
+- Node.js 22.18 или новее в рамках поддерживаемого диапазона Vite.
+- .NET SDK 10.
+- PostgreSQL.
+- pgAdmin 4 для управления базой данных.
+- Vue 3 и Vite.
+- ASP.NET Core Web API.
+- Entity Framework Core и Npgsql.
 
-Для запуска frontend необходимо открыть CMD и выполнить:
+## Подготовка базы данных
 
-```cmd
-cd frontend
-npm install
-npm run dev
+Для основной версии приложения используется база PostgreSQL:
+
+`sahmantiev_lab10`
+
+Создать её можно через pgAdmin 4 или выполнить SQL-команду:
+
+```sql
+CREATE DATABASE sahmantiev_lab10;
 ```
 
-После запуска открыть адрес Vite:
+После создания базы необходимо настроить строку подключения через .NET User Secrets.
 
-http://localhost:5173
+Открыть CMD:
+
+```cmd
+cd C:\Users\Nikita\Documents\GitHub\SahmantievLab\backend
+```
+
+Задать строку подключения, заменив `YOUR_PASSWORD` на локальный пароль PostgreSQL:
+
+```cmd
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=sahmantiev_lab10;Username=postgres;Password=YOUR_PASSWORD"
+```
+
+Пароль хранится вне Git-репозитория и не должен размещаться в `appsettings.json` или других отслеживаемых Git файлах.
+
+## Применение миграций
+
+В каталоге backend выполнить:
+
+```cmd
+cd C:\Users\Nikita\Documents\GitHub\SahmantievLab\backend
+dotnet restore
+dotnet ef database update
+```
+
+Для работы команды `dotnet ef` должен быть установлен инструмент Entity Framework Core:
+
+```cmd
+dotnet tool install --global dotnet-ef --version 10.0.15
+```
+
+Миграции создают таблицы пользователей, рекламных кампаний и заявок. Тестовые пользователи и рекламные кампании добавляются через механизм начального заполнения данных.
 
 ## Запуск backend
 
-В отдельном окне CMD выполнить:
+В CMD:
 
 ```cmd
-cd backend
-dotnet restore
-dotnet run
+cd C:\Users\Nikita\Documents\GitHub\SahmantievLab\backend
+dotnet run --launch-profile http
 ```
 
-Основные адреса:
+Backend доступен по адресу:
 
 - API: http://localhost:5000
 - Swagger: http://localhost:5000/swagger
 - Health: http://localhost:5000/health
 - Info: http://localhost:5000/info
 
-Для полноценной работы системы backend и frontend должны быть запущены одновременно.
+## Запуск frontend
 
-## Лабораторная работа № 8 – REST API
+Открыть второе окно CMD:
 
-В рамках лабораторной работы реализован REST API для управления заявками на анализ рекламных кампаний.
+```cmd
+cd C:\Users\Nikita\Documents\GitHub\SahmantievLab\frontend
+copy .env.example .env
+npm install
+npm run dev
+```
 
-### Доступные API-методы
+Клиент доступен по адресу:
+
+http://localhost:5173
+
+В файле `.env` указывается адрес API:
+
+```text
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+Файл `.env` не добавляется в Git. Для передачи настроек используется `.env.example`.
+
+Backend и frontend должны работать одновременно. На сервере разрешён CORS для origin `http://localhost:5173` с передачей credentials, необходимой для cookie-аутентификации.
+
+## Учебные учётные записи
+
+| Логин | Роль | Пароль |
+|---|---|---|
+| marketer | Маркетолог | Market123! |
+| lead | Руководитель аналитики | Lead123! |
+| analyst | Аналитик | Analyst123! |
+| analyst2 | Аналитик | Analyst2_123! |
+
+Пароли предназначены только для локальной учебной среды. В PostgreSQL сохраняются их хэшированные значения.
+
+## Рекламные кампании
+
+Тестовые рекламные кампании:
+
+| ID | Название |
+|---:|---|
+| 1 | Осенняя рекламная кампания |
+| 2 | Продвижение новых фильмов |
+
+В текущей версии формы и таблицы заявки используют числовое значение `campaignId`. Отображение названий кампаний вместо идентификаторов зафиксировано как задача на дальнейшее улучшение интерфейса.
+
+## Проверка сквозного сценария
+
+1. Запустить PostgreSQL, backend и frontend.
+2. Войти под `marketer`.
+3. Создать заявку через форму Vue.js.
+4. Проверить появление заявки в списке и ответ `201 Created` в Network.
+5. Выйти и войти под `lead`.
+6. Назначить исполнителем пользователя `analyst` (ID 3).
+7. Выйти и войти под `analyst`.
+8. Перевести назначенную заявку в статус `InProgress`.
+9. Проверить ту же запись в PostgreSQL.
+10. Перезапустить backend и убедиться, что заявка сохранилась.
+
+SQL-запрос для проверки:
+
+```sql
+SELECT
+    id,
+    number,
+    title,
+    status,
+    assignee_user_id
+FROM analysis_requests
+WHERE id = [ID ЗАЯВКИ];
+```
+
+Проверка трёх критериев приёмки подробно описана в `docs/acceptance-check.md`.
+
+## API-методы
+
+### Работа с заявками
 
 | Метод | Маршрут | Назначение |
 |---|---|---|
-| POST | `/api/analysis-requests` | Создание заявки |
 | GET | `/api/analysis-requests` | Получение списка заявок |
 | GET | `/api/analysis-requests/{id}` | Получение заявки по ID |
+| POST | `/api/analysis-requests` | Создание заявки |
 | PATCH | `/api/analysis-requests/{id}/assignee` | Назначение аналитика |
 | PATCH | `/api/analysis-requests/{id}/status` | Изменение статуса |
 
-Для проверки API через Postman подготовлена коллекция запросов:
-
-`docs/api-collection/SahmantievLab.postman_collection.json`
-
-Реализована обработка ошибок с использованием глобального обработчика исключений. Информация об ошибках записывается в консоль backend, а клиент получает безопасный ответ.
-
-В последующих лабораторных работах API был дополнен постоянным хранением данных в PostgreSQL, а также механизмами аутентификации и авторизации пользователей.
-
-## Лабораторная работа № 9 – PostgreSQL и SQL
-
-Для хранения данных разработана отдельная учебная база PostgreSQL `sahmantiev_lab9`.
-
-В каталоге `db/` находятся SQL-скрипты:
-
-- `schema.sql` – создание таблиц, связей, ограничений и индексов;
-- `seed.sql` – добавление тестовых пользователей, рекламных кампаний и заявок;
-- `queries.sql` – запросы для фильтрации, сортировки, соединения таблиц и группировки данных.
-
-Для проверки использовался pgAdmin 4. Реализованы ограничения первичных и внешних ключей, уникальность номера заявки и проверка допустимых статусов.
-
-## Лабораторная работа № 10 – Entity Framework Core и PostgreSQL
-
-В рамках лабораторной работы сервер ASP.NET Core подключён к PostgreSQL с использованием Entity Framework Core.
-
-### Основные изменения
-
-- Создан контекст базы данных `AppDbContext`.
-- Настроены сущности пользователей, рекламных кампаний и заявок.
-- Реализованы связи, ограничения и индексы.
-- Создана и применена миграция `InitialCreate`.
-- Сервис `RequestService` переведён с хранения данных в памяти на PostgreSQL.
-- Реализовано постоянное сохранение данных при перезапуске backend.
-
-### Миграции
-
-Файлы миграций находятся в каталоге `backend/Migrations/`.
-
-Для применения миграций используется команда:
-
-```cmd
-cd backend
-dotnet ef database update
-```
-
-### Хранение подключения
-
-Строка подключения к PostgreSQL хранится локально через .NET User Secrets. Пароли и параметры локального подключения к базе данных в репозитории не размещаются.
-
-Для данной лабораторной работы используется база `sahmantiev_lab10`, отдельная от учебной базы ЛР9.
-
-### Проверка сохранения данных
-
-После создания заявки через REST API выполнен перезапуск backend. Повторный GET-запрос подтвердил, что запись сохранилась в PostgreSQL.
-
-## Лабораторная работа № 11 – Аутентификация и авторизация
-
-В рамках лабораторной работы реализована аутентификация пользователей и разграничение прав доступа на основе ролей.
-
 ### Аутентификация
-
-Для входа пользователей применяется Cookie Authentication средствами ASP.NET Core.
-
-Реализованы следующие методы:
 
 | Метод | Маршрут | Назначение |
 |---|---|---|
 | POST | `/api/auth/login` | Вход пользователя |
-| GET | `/api/auth/me` | Получение информации о текущем пользователе |
+| GET | `/api/auth/me` | Получение текущего пользователя |
 | POST | `/api/auth/logout` | Выход пользователя |
 
-Для хранения паролей используется `PasswordHasher` из ASP.NET Core Identity. В базе данных сохраняются хэшированные значения паролей, а не исходные пароли.
+## Лабораторная работа № 8 – REST API
 
-Аутентификационная cookie настроена с параметрами `HttpOnly` и ограниченным сроком действия.
+Реализован REST API для управления заявками на анализ рекламных кампаний. Добавлены операции создания, получения, назначения исполнителя и изменения статуса. Реализованы проверка данных, обработка ошибок и логирование.
 
-### Разграничение прав доступа
+Коллекция Postman: `docs/api-collection/SahmantievLab.postman_collection.json`.
 
-В системе реализована ролевая модель:
+Отчёт: `docs/reports/lab-08.md`.
 
-| Роль | Разрешённые действия |
-|---|---|
-| Marketer | Создание заявок |
-| AnalyticsLead | Назначение аналитиков |
-| Analyst | Изменение статуса назначенной заявки |
+## Лабораторная работа № 9 – PostgreSQL и SQL
 
-Аналитик может изменять статус только той заявки, которая назначена именно ему.
+Разработана структура базы данных PostgreSQL. Созданы таблицы пользователей, рекламных кампаний и заявок. Настроены первичные и внешние ключи, ограничения UNIQUE и CHECK, индексы. Подготовлены тестовые данные и SQL-запросы для фильтрации, сортировки, соединения и группировки.
 
-Описание ролей и разрешений приведено в файле `docs/role-matrix.md`.
+SQL-скрипты находятся в каталоге `db/`.
 
-### Проверка безопасности
+Отчёт: `docs/reports/lab-09.md`.
 
-В ходе тестирования проверены:
+## Лабораторная работа № 10 – Entity Framework Core
 
-- Возврат `401 Unauthorized` при попытке выполнения защищённой операции без авторизации.
-- Возврат `403 Forbidden` при попытке выполнения операции пользователем без необходимых прав.
-- Запрет изменения заявки, назначенной другому аналитику.
-- Успешное назначение исполнителя руководителем аналитиков.
-- Успешное изменение статуса заявки назначенным аналитиком.
-- Хранение паролей в виде хэшей в PostgreSQL.
-- Безопасное отображение пользовательского HTML-содержимого в интерфейсе Vue.js без выполнения JavaScript-кода.
+Backend подключён к PostgreSQL с использованием Entity Framework Core. Создан контекст `AppDbContext`, настроены сущности и связи. Сформирована и применена миграция `InitialCreate`. Реализовано постоянное хранение заявок.
 
-Отчёт с результатами тестирования и скриншотами находится в файле:
+Отчёт: `docs/reports/lab-10.md`.
 
-`docs/reports/lab-11.md`
+## Лабораторная работа № 11 – Аутентификация и авторизация
+
+Реализована cookie-аутентификация пользователей и разграничение доступа на основе ролей. Добавлено безопасное хэширование паролей. Аналитик может изменять статус только назначенной ему заявки. Проверены ответы 401 и 403 и защита интерфейса от XSS.
+
+Матрица ролей: `docs/role-matrix.md`.
+
+Отчёт: `docs/reports/lab-11.md`.
+
+## Лабораторная работа № 12 – Сквозная сборка
+
+Выполнено объединение Vue.js, ASP.NET Core Web API и PostgreSQL. Проверен единый сценарий создания заявки через UI, назначения аналитика и перевода заявки в работу. Совпадение данных подтверждено через Network и SQL. Проверено сохранение после перезапуска backend.
+
+Результаты и критерии приёмки:
+- `docs/acceptance-check.md`;
+- `docs/reports/lab-12.md`;
+- `docs/known-defects.md`.
