@@ -1,30 +1,53 @@
 -- ЛР9. Запросы к базе данных
+-- Используются справочники ролей и статусов.
 
 -- 1. Фильтрация: получение новых заявок
-SELECT number, title, status
-FROM analysis_requests
-WHERE status = 'New';
+SELECT
+    ar.number,
+    ar.title,
+    rs.code AS status,
+    rs.display_name AS status_name
+FROM analysis_requests ar
+JOIN request_statuses rs ON rs.id = ar.status_id
+WHERE rs.code = 'New';
 
 -- 2. Сортировка: заявки от новых к старым
-SELECT number, title, status, created_at
-FROM analysis_requests
-ORDER BY created_at DESC;
+SELECT
+    ar.number,
+    ar.title,
+    rs.display_name AS status_name,
+    ar.created_at
+FROM analysis_requests ar
+JOIN request_statuses rs ON rs.id = ar.status_id
+ORDER BY ar.created_at DESC;
 
--- 3. JOIN: получение заявок вместе с названиями кампаний
+-- 3. JOIN: заявки с названиями кампаний и статусов
 SELECT
     ar.number,
     ar.title,
     c.name AS campaign_name,
-    ar.status
-FROM analysis_requests AS ar
-JOIN campaigns AS c
-    ON c.id = ar.campaign_id
+    rs.display_name AS status_name
+FROM analysis_requests ar
+JOIN campaigns c ON c.id = ar.campaign_id
+JOIN request_statuses rs ON rs.id = ar.status_id
 ORDER BY ar.created_at DESC;
 
--- 4. GROUP BY: подсчёт заявок по статусам
+-- 4. GROUP BY: количество заявок по статусам
 SELECT
-    status,
-    COUNT(*) AS request_count
-FROM analysis_requests
-GROUP BY status
-ORDER BY status;
+    rs.code,
+    rs.display_name,
+    COUNT(ar.id) AS request_count
+FROM request_statuses rs
+LEFT JOIN analysis_requests ar ON ar.status_id = rs.id
+GROUP BY rs.id, rs.code, rs.display_name
+ORDER BY rs.id;
+
+-- 5. Проверка пользователей и справочника ролей
+SELECT
+    u.id,
+    u.full_name,
+    u.login,
+    r.name AS role
+FROM users u
+JOIN roles r ON r.id = u.role_id
+ORDER BY u.id;
