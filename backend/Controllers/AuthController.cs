@@ -31,6 +31,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login(LoginDto dto)
     {
         var user = await _db.Users
+            .Include(x => x.RoleNavigation)
             .SingleOrDefaultAsync(x => x.Login == dto.Login.Trim());
 
         if (user == null)

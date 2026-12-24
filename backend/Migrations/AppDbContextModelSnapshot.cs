@@ -61,11 +61,9 @@ namespace backend.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("number");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                    b.Property<int>("StatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_id");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -85,16 +83,55 @@ namespace backend.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.HasIndex("Status")
-                        .HasDatabaseName("analysis_requests_status_idx");
+                    b.HasIndex("StatusId")
+                        .HasDatabaseName("analysis_requests_status_id_idx");
 
                     b.ToTable("analysis_requests", null, t =>
                         {
                             t.HasCheckConstraint("analysis_requests_description_check", "char_length(description) BETWEEN 10 AND 500");
 
-                            t.HasCheckConstraint("analysis_requests_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
-
                             t.HasCheckConstraint("analysis_requests_title_check", "char_length(title) BETWEEN 5 AND 80");
+                        });
+                });
+
+            modelBuilder.Entity("backend.Models.AppRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("roles_name_key");
+
+                    b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Marketer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "AnalyticsLead"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Analyst"
                         });
                 });
 
@@ -125,11 +162,9 @@ namespace backend.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("password_hash");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasColumnName("role");
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("role_id");
 
                     b.HasKey("Id");
 
@@ -137,10 +172,10 @@ namespace backend.Migrations
                         .IsUnique()
                         .HasDatabaseName("users_login_key");
 
-                    b.ToTable("users", null, t =>
-                        {
-                            t.HasCheckConstraint("users_role_check", "role IN ('Marketer', 'AnalyticsLead', 'Analyst')");
-                        });
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("users_role_id_idx");
+
+                    b.ToTable("users", (string)null);
 
                     b.HasData(
                         new
@@ -149,7 +184,7 @@ namespace backend.Migrations
                             FullName = "Иван Петров",
                             Login = "marketer",
                             PasswordHash = "",
-                            Role = "Marketer"
+                            RoleId = 1
                         },
                         new
                         {
@@ -157,7 +192,7 @@ namespace backend.Migrations
                             FullName = "Алексей Смирнов",
                             Login = "lead",
                             PasswordHash = "",
-                            Role = "AnalyticsLead"
+                            RoleId = 2
                         },
                         new
                         {
@@ -165,7 +200,7 @@ namespace backend.Migrations
                             FullName = "Дмитрий Иванов",
                             Login = "analyst",
                             PasswordHash = "",
-                            Role = "Analyst"
+                            RoleId = 3
                         },
                         new
                         {
@@ -173,7 +208,7 @@ namespace backend.Migrations
                             FullName = "Елена Орлова",
                             Login = "analyst2",
                             PasswordHash = "",
-                            Role = "Analyst"
+                            RoleId = 3
                         });
                 });
 
@@ -212,6 +247,62 @@ namespace backend.Migrations
                         });
                 });
 
+            modelBuilder.Entity("backend.Models.RequestStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("display_name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("request_statuses_code_key");
+
+                    b.ToTable("request_statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "New",
+                            DisplayName = "Новая"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "InProgress",
+                            DisplayName = "В работе"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Closed",
+                            DisplayName = "Завершена"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "Cancelled",
+                            DisplayName = "Отменена"
+                        });
+                });
+
             modelBuilder.Entity("backend.Models.AnalysisRequest", b =>
                 {
                     b.HasOne("backend.Models.AppUser", "AssigneeUser")
@@ -231,11 +322,35 @@ namespace backend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("backend.Models.RequestStatus", "StatusNavigation")
+                        .WithMany("AnalysisRequests")
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("AssigneeUser");
 
                     b.Navigation("Campaign");
 
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("StatusNavigation");
+                });
+
+            modelBuilder.Entity("backend.Models.AppUser", b =>
+                {
+                    b.HasOne("backend.Models.AppRole", "RoleNavigation")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RoleNavigation");
+                });
+
+            modelBuilder.Entity("backend.Models.AppRole", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.Models.AppUser", b =>
@@ -246,6 +361,11 @@ namespace backend.Migrations
                 });
 
             modelBuilder.Entity("backend.Models.Campaign", b =>
+                {
+                    b.Navigation("AnalysisRequests");
+                });
+
+            modelBuilder.Entity("backend.Models.RequestStatus", b =>
                 {
                     b.Navigation("AnalysisRequests");
                 });

@@ -18,6 +18,7 @@ public class RequestService : IRequestService
     {
         return await _db.AnalysisRequests
             .AsNoTracking()
+            .Include(r => r.StatusNavigation)
             .OrderBy(r => r.Id)
             .ToListAsync();
     }
@@ -25,6 +26,7 @@ public class RequestService : IRequestService
     public async Task<AnalysisRequest?> GetByIdAsync(int id)
     {
         return await _db.AnalysisRequests
+            .Include(r => r.StatusNavigation)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 
@@ -46,6 +48,9 @@ public class RequestService : IRequestService
             nextNumber = Math.Max(104, lastNumber + 1);
         }
 
+        var newStatus = await _db.RequestStatuses
+            .SingleAsync(s => s.Code == "New");
+
         var request = new AnalysisRequest
         {
             Number = $"А-{nextNumber}",
@@ -53,7 +58,8 @@ public class RequestService : IRequestService
             Description = dto.Description.Trim(),
             CampaignId = dto.CampaignId,
             CreatedByUserId = createdByUserId,
-            Status = "New",
+            StatusId = newStatus.Id,
+            StatusNavigation = newStatus,
             AssigneeUserId = null,
             CreatedAt = DateTimeOffset.UtcNow
         };
@@ -78,7 +84,11 @@ public class RequestService : IRequestService
         AnalysisRequest request,
         string status)
     {
-        request.Status = status;
+        var statusRecord = await _db.RequestStatuses
+            .SingleAsync(s => s.Code == status);
+
+        request.StatusId = statusRecord.Id;
+        request.StatusNavigation = statusRecord;
 
         await _db.SaveChangesAsync();
     }
@@ -96,8 +106,9 @@ public class RequestService : IRequestService
     public async Task<bool> UserHasRoleAsync(int userId, string role)
     {
         return await _db.Users.AnyAsync(
-            u => u.Id == userId && u.Role == role
+            u => u.Id == userId &&
+                 u.RoleNavigation != null &&
+                 u.RoleNavigation.Name == role
         );
     }
-
 }

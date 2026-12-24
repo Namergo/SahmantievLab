@@ -13,19 +13,97 @@ public class AppDbContext : DbContext
     public DbSet<AnalysisRequest> AnalysisRequests => Set<AnalysisRequest>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<AppRole> Roles => Set<AppRole>();
+    public DbSet<RequestStatus> RequestStatuses => Set<RequestStatus>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
+        // Справочник ролей
+        modelBuilder.Entity<AppRole>(entity =>
+        {
+            entity.ToTable("roles");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(x => x.Name)
+                .HasColumnName("name")
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.HasIndex(x => x.Name)
+                .IsUnique()
+                .HasDatabaseName("roles_name_key");
+
+            entity.HasData(
+                new AppRole { Id = 1, Name = "Marketer" },
+                new AppRole { Id = 2, Name = "AnalyticsLead" },
+                new AppRole { Id = 3, Name = "Analyst" }
+            );
+        });
+
+        // Справочник статусов заявок
+        modelBuilder.Entity<RequestStatus>(entity =>
+        {
+            entity.ToTable("request_statuses");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(x => x.Code)
+                .HasColumnName("code")
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(x => x.DisplayName)
+                .HasColumnName("display_name")
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.HasIndex(x => x.Code)
+                .IsUnique()
+                .HasDatabaseName("request_statuses_code_key");
+
+            entity.HasData(
+                new RequestStatus
+                {
+                    Id = 1,
+                    Code = "New",
+                    DisplayName = "Новая"
+                },
+                new RequestStatus
+                {
+                    Id = 2,
+                    Code = "InProgress",
+                    DisplayName = "В работе"
+                },
+                new RequestStatus
+                {
+                    Id = 3,
+                    Code = "Closed",
+                    DisplayName = "Завершена"
+                },
+                new RequestStatus
+                {
+                    Id = 4,
+                    Code = "Cancelled",
+                    DisplayName = "Отменена"
+                }
+            );
+        });
+
         // Пользователи
         modelBuilder.Entity<AppUser>(entity =>
         {
-            entity.ToTable("users", table =>
-                table.HasCheckConstraint(
-                    "users_role_check",
-                    "role IN ('Marketer', 'AnalyticsLead', 'Analyst')"
-                ));
+            entity.ToTable("users");
 
             entity.HasKey(x => x.Id);
 
@@ -52,10 +130,17 @@ public class AppDbContext : DbContext
                 .HasMaxLength(500)
                 .IsRequired();
 
-            entity.Property(x => x.Role)
-                .HasColumnName("role")
-                .HasMaxLength(30)
+            entity.Property(x => x.RoleId)
+                .HasColumnName("role_id")
                 .IsRequired();
+
+            entity.HasIndex(x => x.RoleId)
+                .HasDatabaseName("users_role_id_idx");
+
+            entity.HasOne(x => x.RoleNavigation)
+                .WithMany(x => x.Users)
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasData(
                 new AppUser
@@ -64,7 +149,7 @@ public class AppDbContext : DbContext
                     FullName = "Иван Петров",
                     Login = "marketer",
                     PasswordHash = "",
-                    Role = "Marketer"
+                    RoleId = 1
                 },
                 new AppUser
                 {
@@ -72,7 +157,7 @@ public class AppDbContext : DbContext
                     FullName = "Алексей Смирнов",
                     Login = "lead",
                     PasswordHash = "",
-                    Role = "AnalyticsLead"
+                    RoleId = 2
                 },
                 new AppUser
                 {
@@ -80,7 +165,7 @@ public class AppDbContext : DbContext
                     FullName = "Дмитрий Иванов",
                     Login = "analyst",
                     PasswordHash = "",
-                    Role = "Analyst"
+                    RoleId = 3
                 },
                 new AppUser
                 {
@@ -88,7 +173,7 @@ public class AppDbContext : DbContext
                     FullName = "Елена Орлова",
                     Login = "analyst2",
                     PasswordHash = "",
-                    Role = "Analyst"
+                    RoleId = 3
                 }
             );
         });
@@ -132,11 +217,6 @@ public class AppDbContext : DbContext
                     "analysis_requests_description_check",
                     "char_length(description) BETWEEN 10 AND 500"
                 );
-
-                table.HasCheckConstraint(
-                    "analysis_requests_status_check",
-                    "status IN ('New', 'InProgress', 'Closed', 'Cancelled')"
-                );
             });
 
             entity.HasKey(x => x.Id);
@@ -166,9 +246,8 @@ public class AppDbContext : DbContext
             entity.Property(x => x.CampaignId)
                 .HasColumnName("campaign_id");
 
-            entity.Property(x => x.Status)
-                .HasColumnName("status")
-                .HasMaxLength(20)
+            entity.Property(x => x.StatusId)
+                .HasColumnName("status_id")
                 .IsRequired();
 
             entity.Property(x => x.CreatedAt)
@@ -182,26 +261,27 @@ public class AppDbContext : DbContext
             entity.Property(x => x.AssigneeUserId)
                 .HasColumnName("assignee_user_id");
 
-            // Индексы
-            entity.HasIndex(x => x.Status)
-                .HasDatabaseName("analysis_requests_status_idx");
+            entity.HasIndex(x => x.StatusId)
+                .HasDatabaseName("analysis_requests_status_id_idx");
 
             entity.HasIndex(x => x.CampaignId)
                 .HasDatabaseName("analysis_requests_campaign_id_idx");
 
-            // Связь с рекламной кампанией
+            entity.HasOne(x => x.StatusNavigation)
+                .WithMany(x => x.AnalysisRequests)
+                .HasForeignKey(x => x.StatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasOne(x => x.Campaign)
                 .WithMany(x => x.AnalysisRequests)
                 .HasForeignKey(x => x.CampaignId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Связь с создателем заявки
             entity.HasOne(x => x.CreatedByUser)
                 .WithMany(x => x.CreatedRequests)
                 .HasForeignKey(x => x.CreatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Связь с назначенным аналитиком
             entity.HasOne(x => x.AssigneeUser)
                 .WithMany(x => x.AssignedRequests)
                 .HasForeignKey(x => x.AssigneeUserId)

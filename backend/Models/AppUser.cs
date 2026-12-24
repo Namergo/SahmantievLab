@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace backend.Models;
 
 public class AppUser
@@ -6,7 +8,12 @@ public class AppUser
     public string FullName { get; set; } = "";
     public string Login { get; set; } = "";
     public string PasswordHash { get; set; } = "";
-    public string Role { get; set; } = "";
+
+    public int RoleId { get; set; }
+    public AppRole? RoleNavigation { get; set; }
+
+    [NotMapped]
+    public string Role => RoleNavigation?.Name ?? "";
 
     public ICollection<AnalysisRequest> CreatedRequests { get; set; }
         = new List<AnalysisRequest>();
