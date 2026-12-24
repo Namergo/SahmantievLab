@@ -49,7 +49,7 @@ onMounted(load)
 </script>
 
 <template>
-  <section>
+  <section class="page-card">
     <div v-if="currentUser" class="user-panel">
       <div>
         <strong>{{ currentUser.fullName }}</strong>
@@ -61,7 +61,7 @@ onMounted(load)
       </button>
     </div>
 
-    <h2>Список заявок на анализ</h2>
+    <h2 class="page-title">Список заявок на анализ</h2>
 
     <p v-if="screen === 'loading'">Загрузка…</p>
     <p v-else-if="screen === 'empty'">Записей пока нет</p>

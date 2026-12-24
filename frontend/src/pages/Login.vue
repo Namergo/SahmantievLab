@@ -32,10 +32,10 @@ async function onSubmit() {
 </script>
 
 <template>
-  <section>
-    <h2>Вход в систему</h2>
+  <section class="page-card">
+    <h2 class="page-title">Вход в систему</h2>
 
-    <form @submit.prevent="onSubmit">
+    <form class="app-form" @submit.prevent="onSubmit">
       <label for="login">Логин</label>
       <input
         id="login"
@@ -61,19 +61,3 @@ async function onSubmit() {
     </form>
   </section>
 </template>
-
-<style scoped>
-label {
-  display: block;
-  margin-top: 10px;
-}
-
-input {
-  display: block;
-  margin-top: 5px;
-}
-
-.error {
-  color: red;
-}
-</style>

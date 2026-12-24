@@ -1,12 +1,18 @@
 <template>
-  <nav>
-    <router-link to="/">Список</router-link>
-    <router-link to="/new">Создать</router-link>
-    <router-link to="/login">Вход</router-link>
-  </nav>
-</template>
+  <header class="topbar">
+    <router-link to="/" class="brand">
+      <span class="brand-mark">К</span>
 
-<style scoped>
-nav { margin-bottom: 20px; }
-nav a { margin-right: 15px; }
-</style>
+      <span class="brand-text">
+        <strong>Кинопоиск</strong>
+        <small>Анализ рекламных кампаний</small>
+      </span>
+    </router-link>
+
+    <nav class="main-nav">
+      <router-link to="/">Список заявок</router-link>
+      <router-link to="/new">Создать заявку</router-link>
+      <router-link to="/login">Вход</router-link>
+    </nav>
+  </header>
+</template>

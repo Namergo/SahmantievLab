@@ -4,6 +4,7 @@ import {
   assignAnalyst,
   changeRequestStatus
 } from '../api/requests.js'
+import { getCampaignName } from '../data/campaigns.js'
 
 defineProps({
   items: {
@@ -25,7 +26,7 @@ const actionErrors = reactive({})
 const statusLabels = {
   New: 'Новая',
   InProgress: 'В работе',
-  Closed: 'Закрыта',
+  Closed: 'Завершена',
   Cancelled: 'Отменена'
 }
 
@@ -63,106 +64,87 @@ async function onChangeStatus(item, status) {
 </script>
 
 <template>
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Номер</th>
-        <th>Тема</th>
-        <th>Описание</th>
-        <th>Кампания</th>
-        <th>Исполнитель</th>
-        <th>Статус</th>
-        <th>Действия</th>
-      </tr>
-    </thead>
+  <div class="table-container">
+    <table class="requests-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Номер</th>
+          <th>Тема</th>
+          <th>Описание</th>
+          <th>Кампания</th>
+          <th>Исполнитель</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
 
-    <tbody>
-      <tr v-for="item in items" :key="item.id">
-        <td>{{ item.id }}</td>
-        <td>{{ item.number }}</td>
-        <td>{{ item.title }}</td>
-        <td>{{ item.description }}</td>
-        <td>{{ item.campaignId }}</td>
-        <td>{{ item.assigneeUserId ?? 'Не назначен' }}</td>
-        <td>{{ getStatusLabel(item.status) }}</td>
-
-        <td>
-          <div
-            v-if="currentUser.role === 'AnalyticsLead' && item.status === 'New'"
-          >
-            <select v-model.number="selectedAnalystId">
-              <option :value="3">Дмитрий Иванов (ID 3)</option>
-              <option :value="4">Елена Орлова (ID 4)</option>
-            </select>
-
-            <button
-              type="button"
-              :disabled="busy[item.id]"
-              @click="onAssign(item)"
+      <tbody>
+        <tr v-for="item in items" :key="item.id">
+          <td>{{ item.id }}</td>
+          <td>{{ item.number }}</td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.description }}</td>
+          <td>{{ getCampaignName(item.campaignId) }}</td>
+          <td>{{ item.assigneeUserId ?? 'Не назначен' }}</td>
+          <td>
+            <span
+              class="status-pill"
+              :class="`status-${item.status}`"
             >
-              Назначить
-            </button>
-          </div>
+              {{ getStatusLabel(item.status) }}
+            </span>
+          </td>
 
-          <div
-            v-else-if="
-              currentUser.role === 'Analyst' &&
-              item.assigneeUserId === currentUser.id
-            "
-          >
-            <button
-              v-if="item.status === 'New'"
-              type="button"
-              :disabled="busy[item.id]"
-              @click="onChangeStatus(item, 'InProgress')"
+          <td>
+            <div
+              v-if="currentUser.role === 'AnalyticsLead' && item.status === 'New'"
             >
-              В работу
-            </button>
+              <select v-model.number="selectedAnalystId">
+                <option :value="3">Дмитрий Иванов (ID 3)</option>
+                <option :value="4">Елена Орлова (ID 4)</option>
+              </select>
 
-            <button
-              v-else-if="item.status === 'InProgress'"
-              type="button"
-              :disabled="busy[item.id]"
-              @click="onChangeStatus(item, 'Closed')"
+              <button
+                type="button"
+                :disabled="busy[item.id]"
+                @click="onAssign(item)"
+              >
+                Назначить
+              </button>
+            </div>
+
+            <div
+              v-else-if="
+                currentUser.role === 'Analyst' &&
+                item.assigneeUserId === currentUser.id
+              "
             >
-              Закрыть
-            </button>
-          </div>
+              <button
+                v-if="item.status === 'New'"
+                type="button"
+                :disabled="busy[item.id]"
+                @click="onChangeStatus(item, 'InProgress')"
+              >
+                В работу
+              </button>
 
-          <span
-            v-if="actionErrors[item.id]"
-            class="error"
-          >
-            {{ actionErrors[item.id] }}
-          </span>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+              <button
+                v-else-if="item.status === 'InProgress'"
+                type="button"
+                :disabled="busy[item.id]"
+                @click="onChangeStatus(item, 'Closed')"
+              >
+                Завершить
+              </button>
+            </div>
+
+            <span v-if="actionErrors[item.id]" class="error">
+              {{ actionErrors[item.id] }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
-
-<style scoped>
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-th,
-td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  text-align: left;
-}
-
-select,
-button {
-  margin: 3px;
-}
-
-.error {
-  display: block;
-  color: red;
-  font-size: 12px;
-}
-</style>
